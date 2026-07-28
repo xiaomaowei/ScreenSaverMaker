@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "screenSaverId": "generated-guid",
+  "productName": "Video Screensaver",
+  "videoResourceName": "Assets.Video.mp4",
+  "videoSha256": "sha256-of-source-video",
+  "displayMode": "cover",
+  "loop": true,
+  "exitOnMouseMove": true,
+  "exitOnMouseClick": true,
+  "exitOnKeyPress": true
+}
