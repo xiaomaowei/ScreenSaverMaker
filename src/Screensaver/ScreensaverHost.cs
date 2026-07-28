@@ -16,8 +16,14 @@ internal sealed class ScreensaverHost
         var manifest = LoadManifest();
         var video = new EmbeddedMediaCacheService().GetVideoPath(manifest);
         if (string.IsNullOrWhiteSpace(video)) return;
-        var windows = isPreview ? new[] { new ScreensaverWindow(video, manifest, true, previewHandle) } :
-            System.Windows.Forms.Screen.AllScreens.Select(s => new ScreensaverWindow(video, manifest, false, IntPtr.Zero) { Left = s.Bounds.Left, Top = s.Bounds.Top, Width = s.Bounds.Width, Height = s.Bounds.Height }).ToArray();
+        var settings = new SettingsRepository(manifest.ScreenSaverId).Load();
+        var allScreens = System.Windows.Forms.Screen.AllScreens;
+        var screens = string.IsNullOrWhiteSpace(settings.DisplayDeviceName) ? allScreens :
+            allScreens.Where(screen => screen.DeviceName == settings.DisplayDeviceName).ToArray();
+        if (screens.Length == 0) screens = System.Windows.Forms.Screen.AllScreens;
+        var windows = isPreview ? new[] { new ScreensaverWindow(video, manifest, true, previewHandle, null) } :
+            screens.Select(screen => new ScreensaverWindow(video, manifest, false, IntPtr.Zero, screen))
+                .Concat(allScreens.Where(screen => !screens.Contains(screen)).Select(screen => new ScreensaverWindow(null, manifest, false, IntPtr.Zero, screen))).ToArray();
         foreach (var window in windows) window.Show();
     }
     private static ScreensaverManifest LoadManifest()
